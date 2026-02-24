@@ -30,26 +30,26 @@
        (($LinkType $B $C) $T2))
    (if (SyllogisticRuleGuard $LinkType)
        (($LinkType $A $C)
-        (Truth_Deduction (STV $A)
-                         (STV $B)
-                         (STV $C) $T1 $T2)) (empty)))
+        (Truth_Deduction (STV-or-default $A)
+                         (STV-or-default $B)
+                         (STV-or-default $C) $T1 $T2)) (empty)))
       
 
 ; Induction rule, see https://github.com/opencog/pln/blob/master/opencog/pln/rules/wip/induction.scm
 (= (|- (($LinkType $C $A) $T1)
        (($LinkType $C $B) $T2))
    (if (SyllogisticRuleGuard $LinkType)
-       (($LinkType $A $B) (Truth_Induction (STV $A)
-                                           (STV $B)
-                                           (STV $C) $T1 $T2)) (empty)))
+       (($LinkType $A $B) (Truth_Induction (STV-or-default $A)
+                                           (STV-or-default $B)
+                                           (STV-or-default $C) $T1 $T2)) (empty)))
 
 ; Abduction rule, see https://github.com/opencog/pln/blob/master/opencog/pln/rules/wip/abduction.scm
 (= (|- (($LinkType $A $C) $T1)
        (($LinkType $B $C) $T2))
    (if (SyllogisticRuleGuard $LinkType)
-       (($LinkType $A $B) (Truth_Abduction (STV $A)
-                                           (STV $B)
-                                           (STV $C) $T1 $T2)) (empty)))
+       (($LinkType $A $B) (Truth_Abduction (STV-or-default $A)
+                                           (STV-or-default $B)
+                                           (STV-or-default $C) $T1 $T2)) (empty)))
 
 ;Usage of inheritance for predicates
 ;unary arg
@@ -78,39 +78,39 @@
 
 ; Inheritance Inversion Rule, see https://github.com/opencog/pln/blob/master/opencog/pln/rules/wip/inversion.scm
 (= (|- ((Inheritance $A $B) $Truth))
-   ((Inheritance $B $A) (Truth_inversion (STV $B) $Truth)))
+   ((Inheritance $B $A) (Truth_inversion (STV-or-default $B) $Truth)))
 
 ; Implication Inversion Rule (same)
 (= (|- ((Implication $A $B) $Truth))
-   ((Implication $B $A) (Truth_inversion (STV $B) $Truth)))
+   ((Implication $B $A) (Truth_inversion (STV-or-default $B) $Truth)))
 
 ; Equivalence to Implication Rule, see https://github.com/opencog/pln/blob/master/opencog/pln/rules/wip/equivalence-to-implication.scm
 (= (|- ((Equivalence $A $B) $Truth))
-   ((Implication $A $B) (Truth_equivalenceToImplication (STV $A)
-                                                        (STV $B) $Truth)))
+   ((Implication $A $B) (Truth_equivalenceToImplication (STV-or-default $A)
+                                                        (STV-or-default $B) $Truth)))
 
 (= (|- ((Equivalence $A $B) $Truth))
-   ((Implication $B $A) (Truth_equivalenceToImplication (STV $A)
-                                                        (STV $B) $Truth)))
+   ((Implication $B $A) (Truth_equivalenceToImplication (STV-or-default $A)
+                                                        (STV-or-default $B) $Truth)))
 
 ; transitive similarity Rule, see https://github.com/opencog/pln/blob/master/opencog/pln/rules/wip/transitive-similarity.scm
 (= (|- ((Similarity $A $B) $T1)
        ((Similarity $B $C) $T2))
-   ((Similarity $A $C) (Truth_transitiveSimilarity (STV $A)
-                                                   (STV $B)
-                                                   (STV $C) $T1 $T2)))
+   ((Similarity $A $C) (Truth_transitiveSimilarity (STV-or-default $A)
+                                                   (STV-or-default $B)
+                                                   (STV-or-default $C) $T1 $T2)))
 
 ; Evaluation Implication Rule, see https://github.com/opencog/pln/blob/master/opencog/pln/rules/wip/evaluation-implication.scm
 (= (|- ((Evaluation $A $B) $TruthAB)
        ((Implication $A $C) $TruthAC))
-   ((Evaluation $C $B) (Truth_evaluationImplication (STV $A)
-                                                    (STV $B)
-                                                    (STV $C) $TruthAB $TruthAC)))
+   ((Evaluation $C $B) (Truth_evaluationImplication (STV-or-default $A)
+                                                    (STV-or-default $B)
+                                                    (STV-or-default $C) $TruthAB $TruthAC)))
 
 ; extensional - Member deduction rule, see https://github.com/opencog/pln/blob/master/opencog/pln/rules/extensional/member-deduction.scm
 ; we are using the truth of deduction here
 (= (|- ((Member $A $B) $T1)
        ((Inheritance $B $C) $T2))
-   ((Member $A $C) (Truth_Deduction (STV $A)
-                                    (STV $B)
-                                    (STV $C) $T1 $T2)))
+   ((Member $A $C) (Truth_Deduction (STV-or-default $A)
+                                    (STV-or-default $B)
+                                    (STV-or-default $C) $T1 $T2)))

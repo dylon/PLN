@@ -45,7 +45,7 @@
                   (Evaluation (Predicate flies)
                               (List (Concept Pingu)))
                   ) ;6 5 9) ;uncomment for example-specific minimal resource usage
-       ((stv 0.332225678571428 0.83690036900369) (2 3 5 6)))
+       ((stv 0.3322256785714285 0.8369003690036901) (2 3 5 6)))
 
 !(let* ((($Tasks $extendedkb) (PLN.Derive ((sentence ((Inheritance (Concept Pingu)          ;what can be derived from this sentence
                                                                    (Concept Penguin))       ;considering the knowledge base
