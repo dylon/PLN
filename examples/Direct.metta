@@ -42,9 +42,17 @@
                             (collapse (reduce (eval $grounded))))
                           $x (== (car-atom $x) stv))
                         (stv 0.5 0.0) Truth_Revision) $evidence
-                 ;; Branch is dead if the fold had no evidence to revise —
-                 ;; count stays at the initial 0.0. Emit the surviving
-                 ;; pair only when the branch has non-zero confidence.
+                 ;; PLN-necessary (HE-bisimilar): when the inner fold found
+                 ;; NO stv evidence, `$evidence` stays at the initial
+                 ;; `(stv 0.5 0.0)`. This happens for queries like
+                 ;; `(old b)` where the implication rule's conjunction
+                 ;; premise is empty (no valid derivation) — `foldl-atom`
+                 ;; over an empty list returns the identity accumulator
+                 ;; `(stv 1.0 1.0)`, and `Truth_ModusPonens(identity, stv)`
+                 ;; returns `stv`. That "phantom" stv gets accepted by the
+                 ;; outer Truth_Revision, producing ghost pairs with
+                 ;; confidence 0. PLN's `(stv 0.5 0.0)` outer initial is
+                 ;; specifically designed to detect this case via $c==0.
                  (let (stv $s $c) $evidence
                    (if (== $c 0.0)
                        (empty)

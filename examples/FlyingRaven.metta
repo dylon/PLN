@@ -1,5 +1,7 @@
 !(import! &self (library lib_import))
-!(git-import! "https://github.com/trueagi-io/PLN.git")
+;; MeTTaTron resolves (library X Y) by walking up from the importing
+;; file's directory, so (library PLN lib_pln) finds the repo-root
+;; lib_pln.metta directly — no git-import! needed.
 !(import! &self (library PLN lib_pln))
 
 (= (STV Sam) (stv 0.16 0.9))

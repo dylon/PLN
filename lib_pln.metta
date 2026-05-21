@@ -121,7 +121,7 @@
         (Truth_w2c (* (* $sAB $cAB) $cCB))))
 
 ;Modus Ponens: PLN book "5.7.1 Modus Ponens", page 111:
-(= (Truth_ModusPonens (stv $Ps $Pc) (stv $PQs $PQc)) 
+(= (Truth_ModusPonens (stv $Ps $Pc) (stv $PQs $PQc))
    (stv (+ (* $Ps $PQs) (* 0.02 (- 1 $Ps)))
         (* (* $Ps $PQs) (* $Pc $PQc))))
 
@@ -132,7 +132,23 @@
          (stv (+ (* $sA $sAB) (* (* $snotAB (negate $sA)) (+ 1.0 $sAB)))
               (* (* $cA $cAB) (Truth_or $sA $sAB)))))
 
-;Revision: PLN Book "5.10.2 A Heuristic Revision Rule for Simple Truth-values", page 116:
+;Revision: PLN Book "5.10.2 A Heuristic Revision Rule for Simple Truth-values", page 116.
+;
+; Phantom-stv guard: a confidence of 0.0 means "no evidence" — the stv
+; is a placeholder from `foldl-atom`'s initial accumulator or from a
+; derivation whose conjunction premise included a 0.0-confidence term.
+; Combining two zero-confidence stvs via the main rule below would
+; divide by zero (Truth_c2w(0) = 0, so $w = 0, and /safe returns empty).
+; When MeTTaTron sorts collapse output (HE-bisim §06.11, fixtures
+; T04/063 and T06/200), a phantom stv may sort before real evidence,
+; putting the fold in the position of combining two zero-confidence
+; stvs as its first call. Returning the other operand preserves PLN's
+; "initial-accumulator detects no-evidence" design while making the
+; fold order-insensitive (the no-evidence detection moves from
+; first-fold-iteration to overall-fold-result via the outer
+; `(if (== $c 0.0) (empty) …)` guard at examples/Direct.metta:57).
+(= (Truth_Revision (stv $f1 0.0) $other) $other)
+(= (Truth_Revision $other (stv $f2 0.0)) $other)
 (= (Truth_Revision (stv $f1 $c1) (stv $f2 $c2))
    (let* (($w1 (Truth_c2w $c1))
           ($w2 (Truth_c2w $c2))
@@ -321,6 +337,21 @@
    ((Member $A $C) (Truth_Deduction (STV $A)
                                     (STV $B)
                                     (STV $C) $T1 $T2)))
+
+;; HE-portability catch-all rules.
+;;
+;; Without these, MeTTa HE-faithful evaluators (including MeTTaTron)
+;; return the unreduced `(|- arg)` expression when no specific clause
+;; matches, which would then structurally pattern-match the deriver's
+;; `($T3 $TV3)` case pattern below and produce a malformed
+;; `(Sentence (|- ...) ...)` that pollutes the task queue.
+;;
+;; With these catch-alls, every `(|-)` call has at least one matching
+;; rule, so HE never returns the unreduced expression. When a specific
+;; (|-) rule also matches, both results are produced (the real one and
+;; Empty); the case's Empty filter drops the Empty result.
+(= (|- $_x) Empty)
+(= (|- $_x $_y) Empty)
 
 ;How many derivation steps (task selections)
 (= (PLN.Config.MaxSteps) 100)
